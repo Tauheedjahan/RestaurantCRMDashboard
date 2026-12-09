@@ -1,0 +1,10 @@
+{
+  "description": "Manage restaurant customers, reservations, orders, loyalty, marketing, and analytics in one dashboard built for small and midsize restaurants.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
