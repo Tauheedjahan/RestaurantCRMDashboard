@@ -3060,3 +3060,67 @@ button:disabled {
   border-color: #cde3d0;
   color: #26562e;
 }
+
+/* Updated Login Left Showcase & Light Input Styling */
+.auth-product-showcase {
+  position: relative;
+  z-index: 2;
+  margin-top: 26px;
+}
+.auth-hero-img {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  border-radius: 16px;
+  box-shadow: 0 22px 48px #0a0d1f66;
+  display: block;
+}
+.auth-visual .auth-quote {
+  margin: 26px 0 auto;
+}
+.auth-visual .auth-quote h1 {
+  font-size: 30px;
+}
+.auth-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #ffffff;
+  padding: 0 12px;
+  gap: 9px;
+  color: #9ca3af;
+}
+.auth-input-wrap:focus-within {
+  border-color: #ff9b81;
+  box-shadow: 0 0 0 3px #fb573514;
+}
+.auth-input-wrap input {
+  margin-top: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  height: 44px;
+  flex: 1;
+  background: transparent;
+  color: #6b7280;
+  font-size: 14px;
+}
+.auth-input-wrap input::placeholder {
+  color: #a3aab8 !important;
+  opacity: 1;
+}
+.auth-eye-btn {
+  display: grid;
+  place-items: center;
+  color: #9ca3af;
+  padding: 4px;
+}
+.auth-eye-btn:hover {
+  color: #4b5563;
+}
+.google-btn {
+  gap: 10px;
+}

@@ -3,28 +3,53 @@ import { Link, Navigate, useNavigate } from "react-router";
 import { Brand, Icon } from "../components";
 import { useAppState } from "../store";
 
+function GoogleLogo() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+      />
+    </svg>
+  );
+}
+
 export function LoginPage() {
   const navigate = useNavigate();
   const {
     authUser,
     authLoading,
     supabaseReady,
+    localSignedIn,
+    signInLocal,
     signInWithEmail,
     signUpWithEmail,
     signInWithGoogle,
     sendPasswordReset,
-    showToast,
   } = useAppState();
 
   const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
-  if (!authLoading && authUser) {
+  if (!authLoading && (authUser || (!supabaseReady && localSignedIn))) {
     return <Navigate to="/" replace />;
   }
 
@@ -34,8 +59,14 @@ export function LoginPage() {
     setInfoMsg(null);
 
     if (!email.trim()) return;
-    setBusy(true);
 
+    if (!supabaseReady) {
+      signInLocal(email.trim());
+      navigate("/");
+      return;
+    }
+
+    setBusy(true);
     try {
       if (mode === "signin") {
         const res = await signInWithEmail(email.trim(), password);
@@ -76,6 +107,11 @@ export function LoginPage() {
   const handleGoogle = async () => {
     setErrorMsg(null);
     setInfoMsg(null);
+    if (!supabaseReady) {
+      signInLocal("google-user@saffronplate.in");
+      navigate("/");
+      return;
+    }
     setBusy(true);
     const res = await signInWithGoogle();
     if (res.error) {
@@ -88,12 +124,19 @@ export function LoginPage() {
     <div className="auth-page">
       <div className="auth-visual">
         <Brand />
+        <div className="auth-product-showcase">
+          <img
+            className="auth-hero-img"
+            src="/brand/login-hero.svg"
+            alt="ReDish Restaurant CRM workspace preview"
+          />
+        </div>
         <div className="auth-quote">
           <span className="quote-mark">“</span>
           <h1>Running a restaurant should feel less chaotic.</h1>
           <p>
-            ReDish brings every guest, order, and insight together—so you can focus on remarkable
-            hospitality.
+            ReDish brings every guest, order, reservation, and insight together—so you can focus
+            on remarkable hospitality.
           </p>
           <div className="quote-author">
             <div className="avatar">RS</div>
@@ -135,39 +178,37 @@ export function LoginPage() {
                 : "Enter your account email and we’ll send a reset link."}
           </p>
 
-          {!supabaseReady && (
-            <div className="auth-banner warn">
-              <strong>Supabase setup needed:</strong> Add <code>VITE_SUPABASE_URL</code> and{" "}
-              <code>VITE_SUPABASE_ANON_KEY</code> to <code>.env</code> and run{" "}
-              <code>supabase/schema.sql</code> to enable live email login.
-            </div>
-          )}
-
           {errorMsg && <div className="auth-banner error">{errorMsg}</div>}
           {infoMsg && <div className="auth-banner info">{infoMsg}</div>}
 
           {mode === "signup" && (
             <label>
               Full name
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Arjun Kapoor"
-              />
+              <div className="auth-input-wrap">
+                <Icon name="user" size={16} />
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="xyz"
+                />
+              </div>
             </label>
           )}
 
           <label>
             Email address
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@restaurant.com"
-            />
+            <div className="auth-input-wrap">
+              <Icon name="mail" size={16} />
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="xyz@gmail.com"
+              />
+            </div>
           </label>
 
           {mode !== "forgot" && (
@@ -188,14 +229,25 @@ export function LoginPage() {
                   </button>
                 )}
               </span>
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 6 characters"
-              />
+              <div className="auth-input-wrap">
+                <Icon name="lock" size={16} />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="xyz123"
+                />
+                <button
+                  type="button"
+                  className="auth-eye-btn"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowPassword((v) => !v)}
+                >
+                  <Icon name={showPassword ? "eyeOff" : "eye"} size={16} />
+                </button>
+              </div>
             </label>
           )}
 
@@ -210,20 +262,6 @@ export function LoginPage() {
             <Icon name="arrow" />
           </button>
 
-          {!supabaseReady && (
-            <button
-              type="button"
-              className="button secondary full large-button"
-              style={{ marginTop: "10px" }}
-              onClick={() => {
-                showToast("Opened local workspace preview", "info");
-                navigate("/");
-              }}
-            >
-              Continue locally (without Supabase)
-            </button>
-          )}
-
           {mode !== "forgot" && (
             <>
               <div className="divider">
@@ -232,10 +270,11 @@ export function LoginPage() {
               <button
                 type="button"
                 disabled={busy}
-                className="button secondary full large-button"
+                className="button secondary full large-button google-btn"
                 onClick={handleGoogle}
               >
-                <b className="google-g">G</b>Google
+                <GoogleLogo />
+                <span>Continue with Google</span>
               </button>
             </>
           )}

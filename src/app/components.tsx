@@ -34,7 +34,9 @@ export type IconName =
   | "lock"
   | "edit"
   | "trash"
-  | "eye";
+  | "eye"
+  | "eyeOff"
+  | "mail";
 
 const paths: Record<IconName, React.ReactNode> = {
   grid: (
@@ -167,6 +169,18 @@ const paths: Record<IconName, React.ReactNode> = {
     <>
       <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
       <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  eyeOff: (
+    <>
+      <path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-6.4 0-10-7-10-7a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A10 10 0 0 1 12 4c6.4 0 10 7 10 7a18.5 18.5 0 0 1-2.2 3.2" />
+      <path d="M14.1 14.1a3 3 0 1 1-4.2-4.2M2 2l20 20" />
+    </>
+  ),
+  mail: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
     </>
   ),
 };

@@ -349,6 +349,8 @@ export interface AppStateContextValue {
   authUser: AuthUser | null;
   authLoading: boolean;
   supabaseReady: boolean;
+  localSignedIn: boolean;
+  signInLocal: (email?: string) => void;
   signInWithEmail: (email: string, password: string) => Promise<{ error?: string }>;
   signUpWithEmail: (
     name: string,
@@ -461,6 +463,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [authLoading, setAuthLoading] = useState<boolean>(isSupabaseConfigured);
+  const [localSignedIn, setLocalSignedIn] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem("redish_local_signed_in") === "1";
+    } catch {
+      return false;
+    }
+  });
   const hydratedUserIdRef = useRef<string | null>(null);
   const cloudSyncTimerRef = useRef<number | null>(null);
 
@@ -1064,10 +1073,30 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     return {};
   };
 
+  const signInLocal = (email?: string) => {
+    try {
+      sessionStorage.setItem("redish_local_signed_in", "1");
+    } catch {
+      // ignore
+    }
+    setLocalSignedIn(true);
+    if (email && email.includes("@")) {
+      const name = email.split("@")[0];
+      setAuthUser({ id: "local", email, name });
+    }
+    showToast("Signed in to ReDish workspace");
+  };
+
   const signOut = async () => {
     if (supabase) {
       await supabase.auth.signOut();
     }
+    try {
+      sessionStorage.removeItem("redish_local_signed_in");
+    } catch {
+      // ignore
+    }
+    setLocalSignedIn(false);
     hydratedUserIdRef.current = null;
     setAuthUser(null);
     localStorage.removeItem(STORAGE_KEY);
@@ -1087,6 +1116,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         authUser,
         authLoading,
         supabaseReady: isSupabaseConfigured,
+        localSignedIn,
+        signInLocal,
         signInWithEmail,
         signUpWithEmail,
         signInWithGoogle,

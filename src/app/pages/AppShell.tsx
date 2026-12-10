@@ -36,6 +36,7 @@ export function AppShell() {
     authUser,
     authLoading,
     supabaseReady,
+    localSignedIn,
     signOut,
     activeLocationId,
     setActiveLocationId,
@@ -95,7 +96,7 @@ export function AppShell() {
     );
   }
 
-  if (supabaseReady && !authUser) {
+  if ((supabaseReady && !authUser) || (!supabaseReady && !localSignedIn)) {
     return <Navigate to="/login" replace />;
   }
 
