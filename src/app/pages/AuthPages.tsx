@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import { Brand, Icon } from "../components";
-import { useAppState } from "../store";
+import { DEMO_CREDENTIALS, useAppState } from "../store";
 
 function GoogleLogo() {
   return (
@@ -61,8 +61,30 @@ export function LoginPage() {
     if (!email.trim()) return;
 
     if (!supabaseReady) {
-      signInLocal(email.trim());
-      navigate("/");
+      if (mode === "signin") {
+        const matchesEmail =
+          email.trim().toLowerCase() === DEMO_CREDENTIALS.email.toLowerCase();
+        const matchesPassword = password === DEMO_CREDENTIALS.password;
+        if (!matchesEmail || !matchesPassword) {
+          setErrorMsg(
+            `Invalid email or password. Use ${DEMO_CREDENTIALS.email} and ${DEMO_CREDENTIALS.password} for demo login.`
+          );
+          return;
+        }
+        signInLocal(DEMO_CREDENTIALS.email, DEMO_CREDENTIALS.name);
+        navigate("/");
+        return;
+      }
+      if (mode === "signup") {
+        setInfoMsg(
+          `Account signup requires Supabase Auth (not connected yet). Please sign in using demo credentials: ${DEMO_CREDENTIALS.email} / ${DEMO_CREDENTIALS.password}.`
+        );
+        setMode("signin");
+        return;
+      }
+      setInfoMsg(
+        `Password reset requires Supabase Auth. For demo access, sign in with ${DEMO_CREDENTIALS.email} / ${DEMO_CREDENTIALS.password}.`
+      );
       return;
     }
 
@@ -108,8 +130,9 @@ export function LoginPage() {
     setErrorMsg(null);
     setInfoMsg(null);
     if (!supabaseReady) {
-      signInLocal("google-user@saffronplate.in");
-      navigate("/");
+      setInfoMsg(
+        "Google login is planned for a future update. Connect Supabase & Google OAuth in .env to enable it, or use the demo credentials above to sign in now."
+      );
       return;
     }
     setBusy(true);
@@ -118,6 +141,13 @@ export function LoginPage() {
       setErrorMsg(res.error);
       setBusy(false);
     }
+  };
+
+  const fillDemoCredentials = () => {
+    setEmail(DEMO_CREDENTIALS.email);
+    setPassword(DEMO_CREDENTIALS.password);
+    setErrorMsg(null);
+    setInfoMsg(null);
   };
 
   return (
@@ -181,6 +211,29 @@ export function LoginPage() {
           {errorMsg && <div className="auth-banner error">{errorMsg}</div>}
           {infoMsg && <div className="auth-banner info">{infoMsg}</div>}
 
+          {!supabaseReady && mode === "signin" && (
+            <div className="demo-creds-box">
+              <div className="demo-creds-head">
+                <span>Demo Login Credentials</span>
+                <button
+                  type="button"
+                  className="demo-fill-btn"
+                  onClick={fillDemoCredentials}
+                >
+                  Auto-fill
+                </button>
+              </div>
+              <div className="demo-creds-rows">
+                <div>
+                  <small>ID:</small> <code>{DEMO_CREDENTIALS.email}</code>
+                </div>
+                <div>
+                  <small>Password:</small> <code>{DEMO_CREDENTIALS.password}</code>
+                </div>
+              </div>
+            </div>
+          )}
+
           {mode === "signup" && (
             <label>
               Full name
@@ -206,7 +259,7 @@ export function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="xyz@gmail.com"
+                placeholder={DEMO_CREDENTIALS.email}
               />
             </div>
           </label>
@@ -237,7 +290,7 @@ export function LoginPage() {
                   minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="xyz123"
+                  placeholder="Enter your password"
                 />
                 <button
                   type="button"
@@ -275,6 +328,7 @@ export function LoginPage() {
               >
                 <GoogleLogo />
                 <span>Continue with Google</span>
+                {!supabaseReady && <span className="coming-soon-pill">Soon</span>}
               </button>
             </>
           )}

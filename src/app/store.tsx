@@ -7,6 +7,12 @@ export interface AuthUser {
   name: string;
 }
 
+export const DEMO_CREDENTIALS = {
+  email: "admin@redish.in",
+  password: "password123",
+  name: "Arjun Kapoor",
+};
+
 export type CategoryType = "VIP" | "Regular" | "New" | "Inactive";
 
 export interface Customer {
@@ -350,7 +356,7 @@ export interface AppStateContextValue {
   authLoading: boolean;
   supabaseReady: boolean;
   localSignedIn: boolean;
-  signInLocal: (email?: string) => void;
+  signInLocal: (email?: string, name?: string) => void;
   signInWithEmail: (email: string, password: string) => Promise<{ error?: string }>;
   signUpWithEmail: (
     name: string,
@@ -461,7 +467,21 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   };
   const saved = loadSaved();
 
-  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(() => {
+    if (isSupabaseConfigured) return null;
+    try {
+      if (sessionStorage.getItem("redish_local_signed_in") !== "1") return null;
+      const savedUser = sessionStorage.getItem("redish_local_user");
+      if (savedUser) return JSON.parse(savedUser) as AuthUser;
+      return {
+        id: "local",
+        email: DEMO_CREDENTIALS.email,
+        name: DEMO_CREDENTIALS.name,
+      };
+    } catch {
+      return null;
+    }
+  });
   const [authLoading, setAuthLoading] = useState<boolean>(isSupabaseConfigured);
   const [localSignedIn, setLocalSignedIn] = useState<boolean>(() => {
     try {
@@ -1073,18 +1093,21 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     return {};
   };
 
-  const signInLocal = (email?: string) => {
+  const signInLocal = (email?: string, name?: string) => {
+    const resolvedEmail = email?.trim() || DEMO_CREDENTIALS.email;
+    const resolvedName =
+      name?.trim() ||
+      (resolvedEmail.includes("@") ? resolvedEmail.split("@")[0] : DEMO_CREDENTIALS.name);
+    const localUser: AuthUser = { id: "local", email: resolvedEmail, name: resolvedName };
     try {
       sessionStorage.setItem("redish_local_signed_in", "1");
+      sessionStorage.setItem("redish_local_user", JSON.stringify(localUser));
     } catch {
       // ignore
     }
     setLocalSignedIn(true);
-    if (email && email.includes("@")) {
-      const name = email.split("@")[0];
-      setAuthUser({ id: "local", email, name });
-    }
-    showToast("Signed in to ReDish workspace");
+    setAuthUser(localUser);
+    showToast(`Signed in as ${resolvedEmail}`);
   };
 
   const signOut = async () => {
@@ -1093,6 +1116,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     }
     try {
       sessionStorage.removeItem("redish_local_signed_in");
+      sessionStorage.removeItem("redish_local_user");
     } catch {
       // ignore
     }
